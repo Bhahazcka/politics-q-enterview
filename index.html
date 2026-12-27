@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><meta name="robots" content="noindex,nofollow">
+<title>Panel estratégico de evaluación política</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#eee;font:400 15px/1.5 Archivo,Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom);background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:48px 48px}
+h1,h2{font-stretch:125%;font-weight:600;line-height:1.1}
+h1{font-size:clamp(1.8rem,5vw,3.4rem)}h2{font-size:1.25rem}
+.w{max-width:1180px;margin:auto;padding:16px}
+header{border-bottom:1px solid #fff4;padding:32px 0}header p{color:#aaa;max-width:60ch;margin-top:12px}
+.grid{display:grid;gap:16px;grid-template-columns:200px minmax(0,1fr) 300px;align-items:start}
+nav,aside{position:sticky;top:12px}
+nav a{display:block;color:#aaa;text-decoration:none;padding:8px 10px;border-left:1px solid #fff3}
+nav a:hover{color:#000;background:#fff}
+section,aside{background:#000;border:1px solid #fff3;padding:18px;margin-bottom:16px;scroll-margin-top:12px}
+.top{display:flex;gap:14px;align-items:center;border-bottom:1px solid #fff2;padding-bottom:12px}
+.top svg{width:64px;height:64px;flex:none;fill:none;stroke:#fff;stroke-width:1.3}
+.q{padding:14px 0;border-bottom:1px solid #fff2}.q:last-child{border:0}
+.ql{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.r{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input,textarea{font:inherit;background:#000;color:#fff;border:1px solid #fff6;padding:8px 12px;min-height:40px;max-width:100%}
+button{cursor:pointer}button:hover,button.on{background:#fff;color:#000}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+input,textarea,select{width:100%;font-size:16px}
+.r select{width:auto}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+label{display:block;color:#aaa;font-size:13px}
+.big{font-size:3rem;font-stretch:125%;font-weight:700}
+.verdict{border:2px solid #fff;padding:10px;text-align:center;font-weight:700;margin:8px 0}
+.verdict.ok{background:#fff;color:#000}
+aside svg{width:100%;height:auto}aside button{width:100%;margin-top:8px}
+.bar{height:3px;background:#333;margin:8px 0}.bar i{display:block;height:100%;background:#fff}
+dialog{margin:auto;background:#000;color:#fff;border:1px solid #fff;padding:22px;width:min(520px,92vw)}
+dialog::backdrop{background:#000c}dialog button{margin-top:14px}
+#client{position:fixed;inset:0;background:#fff;color:#000;overflow:auto;z-index:20;display:none;padding:24px}
+#client>div{max-width:720px;margin:auto}#client button{background:#000;color:#fff;margin:12px 8px 0 0}
+#up{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:#fff;color:#000;display:none}
+footer{text-align:center;color:#888;padding:30px 12px 70px;border-top:1px solid #fff3}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}nav{position:static;display:flex;overflow-x:auto}nav a{white-space:nowrap}aside{position:static}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style></head><body>
+<div class="w">
+<header><h1>Panel estratégico de evaluación política</h1>
+<p>Herramienta interna para decidir si apoyamos a un aspirante. Se llena en equipo, marcando qué respaldo tiene cada respuesta.</p></header>
+<div class="grid"><nav id="nav"></nav><main id="main"></main>
+<aside id="resultado" aria-live="polite"></aside></div>
+</div>
+<footer>© 2026 TechRep SRL. Todos los derechos reservados.<br>Uso interno y confidencial. Orientativo: no sustituye asesoría legal ni la verificación ante el Órgano Electoral.</footer>
+<button id="up" onclick="scrollTo(0,0)" aria-label="Volver arriba">↑ Arriba</button>
+<div id="client"><div></div></div>
+<dialog id="dlg"><div id="dtxt"></div><button id="dok">Aceptar</button> <button onclick="this.closest('dialog').close()">Cancelar</button></dialog>
+<script>
+const $=s=>document.querySelector(s),K='cliq2';
+let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ac;function beep(f=660,d=.07){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function pop(html,ok){$('#dtxt').innerHTML=html;$('#dok').onclick=()=>{if(ok&&ok()===false)return;$('#dlg').close()};$('#dlg').showModal()}
+
+const ICON={id:'M8 12h48v40H8zM16 24h14v16H16zM36 26h14M36 34h14',law:'M32 8v46M14 56h36M10 18h44M14 18L7 34h14zM50 18l-7 16h14z',path:'M8 52l14-18 12 8 22-30M44 12h12v12',lead:'M32 10a8 8 0 110 16 8 8 0 010-16M16 54c0-28 32-28 32 0M8 28a5 5 0 110 10M56 28a5 5 0 100 10',map:'M8 14l16-6 16 6 16-6v42l-16 6-16-6-16 6zM24 8v42M40 14v42',doc:'M14 6h26l12 12v40H14zM40 6v12h12M22 30h22M22 40h22M22 50h12',team:'M32 8l22 14v22L32 58 10 44V22zM10 22l22 14 22-14M32 36v22',money:'M8 18h48v30H8zM32 25a8 8 0 110 16 8 8 0 010-16',com:'M8 26v14h10l24 14V12L18 26zM50 22c8 8 8 14 0 22',net:'M32 32L12 14M32 32l22-14M32 32L14 52M32 32l20 18M26 32a6 6 0 1012 0 6 6 0 10-12 0'};
+
+// [clave, título, icono, peso, preguntas [texto, qué escuchar]]
+const AREAS=[
+['tra','Trayectoria e integridad','path',15,[['Logros comprobables en su profesión, empresa u organización','Pide cargos, fechas, resultados y quién puede confirmarlos.'],['Coherencia entre lo que dice y su historial público','Revisa cambios de partido, declaraciones antiguas y cómo los explica.'],['Manejo de crisis y críticas','Pide un caso real: qué pasó, qué decidió y qué aprendió.']]],
+['lid','Liderazgo y carácter','lead',15,[['Claridad sobre por qué quiere el cargo','Un motivo concreto de servicio, no solo ambición o invitación de terceros.'],['Disposición a escuchar y seguir asesoría','¿Acepta correcciones? ¿Interrumpe o se justifica siempre?'],['Disciplina, tiempo disponible y apoyo familiar','Horas semanales reales y qué dice su familia.']]],
+['ter','Base territorial y social','map',20,[['Reconocimiento en su municipio o circunscripción','Encuestas, resultados anteriores o presencia verificable.'],['Vínculo con juntas vecinales, gremios u organizaciones','Nombres, roles y antigüedad de la relación.'],['Capacidad de movilizar voluntarios','Cuántas personas respondieron a su último llamado.']]],
+['pro','Propuesta y conocimiento','doc',15,[['Diagnóstico de los problemas prioritarios','Tres problemas con datos, no consignas.'],['Conocimiento de las competencias del cargo','¿Distingue lo que puede y no puede hacer?'],['Propuestas viables y financiables','Para cada una: costo, fuente y plazo.']]],
+['equ','Equipo y organización','team',10,[['Cuenta con un equipo de confianza','Jefe de campaña, finanzas, legal y comunicación.'],['Sigla u organización política viable','Situación de la sigla y acuerdos por escrito.']]],
+['rec','Recursos y transparencia','money',10,[['Presupuesto realista para la campaña','Monto, fuentes y calendario.'],['Disposición a rendir cuentas de cada aporte','Registro, respaldo y responsable.']]],
+['com','Comunicación y presencia digital','com',15,[['Oratoria y manejo de entrevistas','Haz una pregunta incómoda y observa.'],['Presencia y reputación en redes','Seguidores reales, interacción y contenido que lo perjudique.'],['Mensaje central recordable','Que lo diga en 20 segundos.']]]];
+const VETOS=[['edad','Cumple la edad y la residencia exigidas para el cargo al que aspira'],['hab','No tiene sentencia ejecutoriada, pliego de cargo ni otra inhabilitación vigente'],['mil','Cumplió las demás condiciones de acceso al servicio público (art. 234 CPE)'],['fon','El origen de sus fondos es lícito y puede documentarse'],['ver','Entregó información veraz: no se detectaron datos falsos u ocultos']];
+const EV={d:['Declarado',.7],o:['Documentado',.85],v:['Verificado',1]};
+// [cargo, puntaje mínimo (criterio interno), edad mínima, años de residencia]
+const CARGOS=[['Concejalía o asamblea departamental',50,18,2],['Alcaldía de municipio intermedio',60,21,2],['Diputación',68,18,2],['Alcaldía de capital o ciudad grande',74,21,2],['Gobernación',80,25,2],['Senaduría',84,18,2],['Presidencia o Vicepresidencia',90,30,5]];
+
+const head=(id,t,i)=>`<section id="${id}"><div class="top"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="${ICON[i]}"/></svg><h2>${t}</h2></div>`;
+const field=(k,t,type='text')=>`<label>${t}<input data-f="${k}" type="${type}" value="${esc(S[k])}"></label>`;
+function render(){
+let h=head('datos','Expediente del aspirante','id')+`<div class="f">${field('nom','Nombre completo')}${field('edad','Edad','number')}${field('res','Años de residencia en el lugar','number')}${field('lugar','Municipio o departamento')}${field('asp','Cargo al que aspira')}${field('eq','Evaluador responsable')}</div>
+<p style="margin-top:14px"><label><input type="checkbox" data-f="cons" style="width:auto;min-height:0" ${S.cons?'checked':''}> El aspirante firmó el consentimiento para tratar sus datos personales (arts. 21 y 130 CPE).</label></p></section>`;
+h+=head('vetos','Filtros excluyentes','law')+VETOS.map(([k,t])=>`<div class="q"><div class="ql">${t}</div><div class="r">${[['si','Cumple'],['no','No cumple'],['pv','Por verificar']].map(([v,n])=>`<button data-k="${k}" data-v="${v}" class="${S[k]==v?'on':''}">${n}</button>`).join('')}</div></div>`).join('')+'</section>';
+AREAS.forEach(([a,t,i,w,qs])=>{h+=head(a,t,i)+qs.map(([q],n)=>{const k=a+n;return`<div class="q"><div class="ql"><span>${q}</span><button data-h="${a},${n}" aria-label="Qué escuchar">?</button></div><div class="r">${['Nulo','Bajo','Medio','Alto','Sobresaliente'].map((l,v)=>`<button data-k="${k}" data-v="${v}" class="${S[k]===String(v)?'on':''}">${l}</button>`).join('')}<select data-f="e${k}" aria-label="Respaldo">${Object.entries(EV).map(([v,[l]])=>`<option value="${v}" ${S['e'+k]==v?'selected':''}>${l}</option>`).join('')}</select></div></div>`}).join('')+'</section>'});
+h+=head('notas','Riesgos y observaciones internas','net')+`<div class="f"><label>Solo para el equipo<textarea data-f="obs" rows="5">${esc(S.obs)}</textarea></label></div></section>`;
+$('#main').innerHTML=h;
+$('#nav').innerHTML=[['datos','Expediente'],['vetos','Filtros'],...AREAS.map(a=>[a[0],a[1]]),['notas','Riesgos'],['resultado','Dictamen']].map(([i,t])=>`<a href="#${i}">${t}</a>`).join('');
+}
+
+function calc(){
+let total=0,ans=0,n=0,ver=0;
+const areas=AREAS.map(([a,t,,w,qs])=>{let s=0;qs.forEach((_,i)=>{const k=a+i,e=S['e'+k]||'d';n++;if(S[k]!=null){ans++;s+=S[k]/4*EV[e][1];if(e=='v')ver++}});const p=Math.round(s/qs.length*100);total+=p*w/100;return{t,p}});
+const score=Math.round(total),pver=ans?Math.round(ver/ans*100):0;
+const bad=VETOS.filter(v=>S[v[0]]=='no'),pend=VETOS.filter(v=>S[v[0]]!='si'&&S[v[0]]!='no');
+let v,why;
+if(bad.length){v='NO APOYAR';why='No cumple un filtro excluyente.'}
+else if(ans<n||pend.length||!S.cons){v='EN ESPERA';why=`Faltan ${n-ans} respuestas, ${pend.length} filtros por confirmar${S.cons?'':' y el consentimiento'}.`}
+else if(score>=70&&pver>=50){v='APOYAR';why='Puntaje y verificación suficientes.'}
+else if(score>=50){v='APOYAR CON CONDICIONES';why=score>=70?'Falta verificar al menos la mitad de las respuestas.':'Requiere preparación antes de comprometer apoyo pleno.'}
+else{v='NO APOYAR';why='Puntaje menor a 50.'}
+const ok=CARGOS.filter(c=>score>=c[1]&&+S.edad>=c[2]&&+S.res>=c[3]);
+const cargo=!bad.length&&ans==n&&ok.length?ok[ok.length-1][0]:'Aún sin recomendación';
+return{score,pver,areas,v,why,bad,cargo,prog:Math.round(ans/n*100)}}
+
+function radar(a){const pt=(i,r)=>{const g=i/a.length*2*Math.PI-Math.PI/2;return[100+r*Math.cos(g),100+r*Math.sin(g)].map(x=>x.toFixed(1))};
+return`<svg viewBox="0 0 200 200" role="img" aria-label="Radar por área">${[25,50,75].map(r=>`<polygon fill="none" stroke="#555" points="${a.map((_,i)=>pt(i,r))}"/>`).join('')}<polygon fill="#fff3" stroke="#fff" stroke-width="1.5" points="${a.map((x,i)=>pt(i,x.p*.75))}"/>${a.map((_,i)=>{const[x,y]=pt(i,88);return`<text x="${x}" y="${y}" fill="#fff" font-size="10" text-anchor="middle">${i+1}</text>`}).join('')}</svg>`}
+
+let last;
+function result(){const r=calc();
+if(last&&last!=r.v)beep(r.v=='APOYAR'?990:330,.3);last=r.v;
+$('#resultado').innerHTML=`<h2>Dictamen interno</h2><div class="big">${r.score}<small>/100</small></div>
+<div class="verdict ${r.v=='APOYAR'?'ok':''}">${r.v}</div><p>${r.why}</p>
+<div class="bar"><i style="width:${r.prog}%"></i></div><p>Avance ${r.prog}% · Verificado ${r.pver}%</p>${radar(r.areas)}
+${r.areas.map((a,i)=>`<p>${i+1}. ${a.t}: <b>${a.p}</b></p>`).join('')}
+<p style="margin-top:10px">Techo recomendado hoy:<br><b>${r.cargo}</b></p>
+<button data-a="team">Copiar dictamen interno</button><button data-a="client">Ver informe del candidato</button><button data-a="reset">Nueva evaluación</button>`}
+
+function report(team){const r=calc(),d=new Date().toLocaleDateString('es-BO');
+const good=r.areas.filter(a=>a.p>=70).map(a=>a.t),low=r.areas.filter(a=>a.p<70).map(a=>a.t);
+const list=x=>x.length?'<ul>'+x.map(i=>`<li>${esc(i)}</li>`).join('')+'</ul>':'<p>Por definir en la siguiente sesión.</p>';
+let h=`<h2>${team?'Dictamen interno confidencial':'Informe de perfil y desarrollo'}</h2><p><b>${esc(S.nom)||'Aspirante'}</b> · ${esc(S.lugar)} · ${d}</p>`;
+if(team)h+=`<h3>Decisión: ${r.v}</h3><p>${r.why}</p><p>Puntaje ${r.score}/100. Evidencia verificada ${r.pver}%.</p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Área</th><th>Puntaje</th></tr>${r.areas.map(a=>`<tr><td>${a.t}</td><td>${a.p}</td></tr>`).join('')}</table><h3>Filtros incumplidos</h3>${r.bad.length?list(r.bad.map(b=>b[1])):'<p>Ninguno marcado.</p>'}<p>Cargo máximo recomendado hoy: <b>${r.cargo}</b></p><h3>Observaciones</h3><p style="white-space:pre-wrap">${esc(S.obs)||'Sin observaciones.'}</p>`;
+else{if(r.prog<100)h+='<p>Informe en preparación.</p>';else h+=`<h3>Fortalezas</h3>${list(good)}<h3>Áreas a fortalecer</h3>${list(low)}${r.cargo!='Aún sin recomendación'?`<h3>Punto de partida sugerido</h3><p>${r.cargo}</p>`:''}<h3>Siguiente paso</h3><p>TechRep SRL ofrece un programa pagado de preparación de candidatura: imagen, oratoria, propuesta, territorio y presencia digital. Su alcance se acuerda por escrito y no garantiza habilitación ni resultados electorales.</p>`}
+return h+'<p><small>© TechRep SRL. Documento confidencial.</small></p>'}
+
+async function copy(team){const d=document.createElement('div');d.innerHTML=report(team);document.body.append(d);const html=`<div style="font-family:Arial;color:#000">${d.innerHTML}</div>`,txt=d.innerText;d.remove();
+try{try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})])}catch(e){await navigator.clipboard.writeText(txt)}beep(1200,.15);pop('<h2>Informe copiado</h2><p>Pégalo en Word, Docs, correo o WhatsApp.</p>')}catch(e){pop('<h2>No se pudo copiar</h2><p>Abre el sitio con https y vuelve a intentar.</p>')}}
+
+const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].join('.');
+function showClient(){S.lock=1;save();const c=$('#client');c.style.display='block';document.body.style.overflow='hidden';document.querySelector('.w').inert=true;
+c.firstChild.innerHTML=report(false)+'<button data-a="copyc">Copiar informe</button><button data-a="exit">Volver al equipo</button>'}
+function askPin(){const isNew=!S.pin;pop(`<h2>${isNew?'Crea un PIN del equipo':'PIN del equipo'}</h2><p>${isNew?'Mínimo 4 caracteres. Lo pedirá para salir de la vista del candidato.':''}</p><input id="pin" type="password" inputmode="numeric" autocomplete="off">`,()=>{const v=$('#pin').value;if(v.length<4){beep(200,.2);return false}
+hash(v).then(x=>{if(isNew){S.pin=x;showClient()}else if(x==S.pin){S.lock=0;save();$('#client').style.display='none';document.body.style.overflow='';document.querySelector('.w').inert=false}else{beep(200,.3);pop('<h2>PIN incorrecto</h2>')}})})}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;beep();const{k,v,h,a}=b.dataset;
+if(k){S[k]=v;b.parentNode.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x==b));save();result()}
+if(h){const[x,n]=h.split(','),q=AREAS.find(y=>y[0]==x)[4][n];pop(`<h2>Qué escuchar</h2><p><b>${q[0]}</b></p><p>${q[1]}</p>`)}
+if(a=='team')copy(true);if(a=='copyc')copy(false);
+if(a=='client')S.pin?showClient():askPin();if(a=='exit')askPin();
+if(a=='reset')pop('<h2>¿Borrar la evaluación?</h2><p>Copia el dictamen antes. Esta acción no se puede deshacer.</p>',()=>{S={pin:S.pin};save();render();result()})});
+document.addEventListener('input',e=>{const k=e.target.dataset.f;if(!k)return;S[k]=e.target.type=='checkbox'?e.target.checked:e.target.value;save();result()});
+addEventListener('scroll',()=>$('#up').style.display=scrollY>500?'block':'none');
+render();result();if(S.lock)showClient();
+</script></body></html>
